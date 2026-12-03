@@ -13,79 +13,183 @@
       "url": "https://elwynsiaa.github.io/lb-win/"
     }
     </script>
-    
+
     <meta name="google-site-verification" content="Ko_1AV9Uld4Tw0T6KUYuHuQYZT36IJ2EnCejPysSbpw" />
 
-    <meta name="description" content="Download experimental, unofficial native Windows (.exe) builds based on the Ladybird web browser engine. Automated weekly releases from the master branch.">
+    <meta name="description" content="Download experimental, unofficial native Windows (.exe) builds based on the Ladybird web browser engine. Automated releases tracking upstream master.">
     <meta name="keywords" content="Ladybird browser, Ladybird Windows, Ladybird .exe, Ladybird native build, Ladybird download Windows, Ladybird autobuild, LB-Win">
     <meta name="author" content="Elwynsiaa">
     <meta property="og:title" content="LB-Win: Unofficial Windows Builds">
-    <meta property="og:description" content="Download experimental, unofficial native Windows (.exe) builds based on the Ladybird web browser engine.">
+    <meta property="og:description" content="Download experimental native Windows (.exe) builds based on the Ladybird web browser engine.">
     <meta property="og:image" content="https://github.com/user-attachments/assets/62e81356-e483-4fdd-8548-4d6499b252e9">
     <meta property="og:type" content="website">
 
     <title>LB-Win: Unofficial Windows Builds (Based on Ladybird)</title>
-    
+
     <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #0d1117; color: #c9d1d9; max-width: 800px; margin: 0 auto; padding: 20px; line-height: 1.5; }
-        h1 { border-bottom: 1px solid #30363d; padding-bottom: 10px; margin-bottom: 10px; }
-        .seo-text { color: #8b949e; font-size: 1.05em; margin-bottom: 20px; }
-        .hero-image { max-width: 100%; height: auto; border-radius: 6px; border: 1px solid #30363d; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
-        .release { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 20px; margin-bottom: 20px; transition: all 0.2s ease-in-out; }
-        .release.highlighted { border: 1px solid #d29922; background: #1f1b0f; }
-        .badge { display: inline-block; background: #d29922; color: #ffffff; font-size: 0.5em; padding: 4px 10px; border-radius: 12px; vertical-align: middle; margin-left: 10px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; }
-        .release h2 { margin-top: 0; margin-bottom: 5px; color: #58a6ff; font-size: 1.5em; display: flex; align-items: center; }
-        .date { font-size: 0.9em; color: #8b949e; margin-bottom: 15px; }
-        .download-btn { display: inline-block; background: #238636; color: #ffffff; padding: 10px 18px; text-decoration: none; border-radius: 6px; font-weight: bold; margin-top: 10px; border: 1px solid rgba(240,246,252,0.1); }
-        .download-btn:hover { background: #2ea043; border-color: rgba(240,246,252,0.1); }
-        .warning { background: #3b2300; border: 1px solid #f0b32f; color: #e3b341; padding: 15px; border-radius: 6px; margin-bottom: 25px; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+            background-color: #0d1117; 
+            color: #c9d1d9; 
+            max-width: 820px; 
+            margin: 0 auto; 
+            padding: 24px 16px; 
+            line-height: 1.6; 
+        }
+        h1 { 
+            border-bottom: 1px solid #30363d; 
+            padding-bottom: 12px; 
+            margin-bottom: 12px; 
+            color: #f0f6fc;
+        }
         a { color: #58a6ff; text-decoration: none; }
         a:hover { text-decoration: underline; }
-        .disclaimer { margin-top: 40px; border-top: 1px solid #30363d; padding-top: 20px; font-size: 0.9em; color: #8b949e; }
+        
+        .seo-text { font-size: 1.05em; color: #8b949e; margin-bottom: 20px; }
+        
+        .hero-image { 
+            max-width: 100%; 
+            height: auto; 
+            border-radius: 8px; 
+            border: 1px solid #30363d; 
+            margin-bottom: 20px; 
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4); 
+        }
+        
+        .milestone-box {
+            background: rgba(56, 139, 253, 0.1);
+            border: 1px solid #388bfd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 20px;
+            color: #e6edf3;
+        }
+        
+        .warning { 
+            background: rgba(187, 128, 9, 0.15); 
+            border: 1px solid #d29922; 
+            color: #e3b341; 
+            padding: 16px; 
+            border-radius: 8px; 
+            margin-bottom: 24px; 
+        }
+
+        .release { 
+            background: #161b22; 
+            border: 1px solid #30363d; 
+            border-radius: 8px; 
+            padding: 20px; 
+            margin-bottom: 20px; 
+            transition: border-color 0.2s ease;
+        }
+        .release:hover { border-color: #58a6ff; }
+        .release.highlighted { border: 1px solid #d29922; background: #1c1912; }
+        
+        .release h2 { 
+            margin-top: 0; 
+            margin-bottom: 6px; 
+            color: #58a6ff; 
+            font-size: 1.4em; 
+            display: flex; 
+            align-items: center; 
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .badge { 
+            background: #d29922; 
+            color: #000000; 
+            font-size: 0.55em; 
+            padding: 3px 8px; 
+            border-radius: 12px; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+        }
+        .date { font-size: 0.9em; color: #8b949e; margin-bottom: 12px; }
+        
+        .download-btn { 
+            display: inline-block; 
+            background: #238636; 
+            color: #ffffff; 
+            padding: 10px 18px; 
+            border-radius: 6px; 
+            font-weight: 600; 
+            margin-top: 10px; 
+            border: 1px solid rgba(240, 246, 252, 0.1); 
+        }
+        .download-btn:hover { background: #2ea043; text-decoration: none; }
+
+        .info-card {
+            margin-top: 40px; 
+            border-top: 1px solid #30363d; 
+            padding-top: 24px;
+        }
+        .disclaimer { 
+            margin-top: 32px; 
+            border-top: 1px solid #30363d; 
+            padding-top: 20px; 
+            font-size: 0.88em; 
+            color: #8b949e; 
+        }
+        code {
+            background: #21262d;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+            font-size: 0.9em;
+        }
     </style>
 </head>
 <body>
     <h1>LB-Win Autobuilds</h1>
-    
+
     <p class="seo-text">
-        Unofficial community repository providing automated native Windows (.exe) binaries based on the <a href="https://ladybird.dev/" target="_blank">Ladybird web browser</a> engine. 
-        These weekly builds are compiled directly from the upstream master branch using GitHub Actions.
+        Unofficial community repository providing automated native Windows (<code>x86_64</code>) binaries based on the 
+        <a href="https://ladybird.dev/" target="_blank">Ladybird web browser</a> engine. 
+        Compiled directly from upstream <code>master</code> using GitHub Actions.
     </p>
 
-    <img src="https://github.com/user-attachments/assets/62e81356-e483-4fdd-8548-4d6499b252e9" alt="Browser running natively on Windows 11" class="hero-image">
-    
+    <img src="https://github.com/user-attachments/assets/62e81356-e483-4fdd-8548-4d6499b252e9" alt="Ladybird browser running natively on Windows 11" class="hero-image">
+
+    <div class="milestone-box">
+        <strong>🎉 Upstream Milestone:</strong> The official Ladybird team is actively landing native Windows packaging support! 
+        Recent commits add <strong>native application icons</strong>, <strong>clean startup without console pop-ups</strong>, 
+        and <strong>UTF-8 codepage support</strong>. If you love this project, consider supporting the official team at 
+        <a href="https://ladybird.org/sponsor" target="_blank"><strong>ladybird.org/sponsor</strong></a>.
+    </div>
+
     <div class="warning">
-        <strong>⚠️ Warning:</strong> These are automated native Windows builds tracking the upstream `master` branch. As native Windows support is experimental, <strong>most builds are expected not to work or may crash.</strong>
+        <strong>⚠️ Notice:</strong> Native Windows support is in early active development. 
+        These builds track the bleeding-edge upstream branch. <strong>Builds are experimental and may crash unexpectedly.</strong>
     </div>
 
     <noscript>
-        <p>JavaScript is disabled or you are a search crawler. You can <a href="https://github.com/Elwynsiaa/lb-win/releases">download the latest Windows releases directly from our GitHub page here</a>.</p>
+        <p>JavaScript is disabled. You can <a href="https://github.com/Elwynsiaa/lb-win/releases">browse and download all releases directly on GitHub</a>.</p>
     </noscript>
 
-    <div id="releases-container">Loading latest Windows releases...</div>
+    <div id="releases-container">Loading latest releases from GitHub...</div>
 
-    <div style="margin-top: 40px; border-top: 1px solid #30363d; padding-top: 20px;">
+    <div class="info-card">
         <h2>About LB-Win</h2>
         <p>
-            <strong>LB-Win</strong> is an unofficial community project that automatically builds the experimental native Windows port of the <strong>Ladybird</strong> browser engine every week.
+            <strong>LB-Win</strong> automatically compiles and packages the experimental Windows port of Ladybird so testers and enthusiasts can try out the browser without configuring a local C++23/Rust compiler toolchain.
         </p>
-        <h3>How to install on Windows:</h3>
+        <h3>How to run on Windows:</h3>
         <ol>
-            <li>Download the latest <code>Ladybird-Windows-Release.zip</code> from the links above.</li>
-            <li>Extract the entire folder to your Desktop or Downloads folder.</li>
-            <li>Make sure you have the <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">Microsoft Visual C++ Redistributable</a> installed.</li>
-            <li>Run <code>Ladybird.exe</code> inside the extracted <code>bin</code> folder!</li>
+            <li>Download the latest <code>.zip</code> release above.</li>
+            <li>Extract the entire archive into a clean folder.</li>
+            <li>Make sure you have the standard <a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">Microsoft Visual C++ Redistributable</a> installed.</li>
+            <li>Open the extracted folder and run <code>bin/Ladybird.exe</code>!</li>
         </ol>
     </div>
 
-    <!-- Trademark Disclaimer -->
     <div class="disclaimer">
         <h3>⚖️ Trademark & Disclaimer</h3>
         <p><strong>LB-Win is an unofficial community project and is not affiliated with, endorsed by, or maintained by the Ladybird project or its core developers.</strong></p>
         <ul>
-            <li>"Ladybird" is a trademark of the Ladybird project.</li>
-            <li>This website exists solely to provide experimental Windows compilation targets based on their open-source code.</li>
-            <li>Please <strong>do not</strong> submit bug reports to upstream regarding broken Windows builds unless you are actively contributing to native Windows support fixes.</li>
+            <li>"Ladybird" is a registered trademark of the Ladybird project.</li>
+            <li>This site exists solely to provide experimental Windows compilation artifacts based on their open-source code.</li>
+            <li>Please <strong>do not</strong> submit bug reports to upstream regarding broken Windows builds unless you are actively contributing native Windows fixes.</li>
+            <li>Once official Ladybird Windows installers are published upstream, this page will transition to pointing users directly to official channels.</li>
         </ul>
     </div>
 
@@ -94,56 +198,51 @@
         const apiUrl = `https://api.github.com/repos/${repo}/releases`;
         const container = document.getElementById('releases-container');
 
-        const knownWorkingBuildTag = "20261101"; 
-
         async function fetchReleases() {
             try {
                 const response = await fetch(apiUrl);
-                if (!response.ok) throw new Error('Failed to fetch releases');
+                if (!response.ok) throw new Error('API request failed');
                 const releases = await response.json();
-                
-                container.innerHTML = ''; 
 
-                if (releases.length === 0) {
-                    container.innerHTML = '<p>No releases found yet.</p>';
+                container.innerHTML = '';
+
+                if (!Array.isArray(releases) || releases.length === 0) {
+                    container.innerHTML = '<p>No releases available at the moment.</p>';
                     return;
                 }
 
-                releases.forEach(release => {
+                releases.forEach((release, index) => {
                     const date = new Date(release.published_at).toLocaleDateString(undefined, { 
                         year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' 
                     });
-                    
+
                     const releaseDiv = document.createElement('div');
                     releaseDiv.className = 'release';
                     
-                    const isWorkingBuild = (release.name && release.name.includes(knownWorkingBuildTag)) || 
-                                           (release.tag_name && release.tag_name.includes(knownWorkingBuildTag));
-                    
-                    if (isWorkingBuild) {
+                    // Mark the most recent release as latest
+                    if (index === 0) {
                         releaseDiv.classList.add('highlighted');
                     }
 
                     const zipAsset = release.assets.find(a => a.name.endsWith('.zip'));
-                    
                     const downloadHtml = zipAsset 
-                        ? `<a href="${zipAsset.browser_download_url}" class="download-btn">⬇️ Download Windows .zip</a>` 
-                        : `<p style="color: #f85149;">No compiled .zip asset found for this release.</p>`;
+                        ? `<a href="${zipAsset.browser_download_url}" class="download-btn">⬇️ Download ${zipAsset.name}</a>` 
+                        : `<p style="color: #f85149;">No compiled .zip asset attached to this release.</p>`;
 
-                    const badgeHtml = isWorkingBuild ? `<span class="badge" title="This build is known to successfully launch and render pages">🌟 Best Known Working Build</span>` : '';
+                    const badgeHtml = index === 0 ? `<span class="badge">Latest Build</span>` : '';
 
                     releaseDiv.innerHTML = `
                         <h2><a href="${release.html_url}" target="_blank">${release.name || release.tag_name}</a> ${badgeHtml}</h2>
                         <div class="date">📅 Published on ${date}</div>
-                        <p>${release.body ? release.body : 'Automated CI build.'}</p>
+                        <p>${release.body ? release.body : 'Automated CI build tracking upstream master.'}</p>
                         ${downloadHtml}
                     `;
                     container.appendChild(releaseDiv);
                 });
-                } catch (error) {
+            } catch (error) {
                 container.innerHTML = `
-                    <p style="color: #8b949e;"><em>Automatic release list temporarily unavailable (GitHub API limit).</em></p>
-                    <a href="https://github.com/${repo}/releases" class="download-btn" style="background: #238636;">
+                    <p style="color: #8b949e;"><em>Release list temporarily unavailable (GitHub API rate limit).</em></p>
+                    <a href="https://github.com/${repo}/releases" class="download-btn">
                         📦 View All Releases on GitHub
                     </a>
                 `;
