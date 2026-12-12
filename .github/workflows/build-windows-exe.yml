@@ -48,6 +48,11 @@ jobs:
           echo "C:\Program Files\LLVM\bin" >> $env:GITHUB_PATH
         shell: pwsh
 
+      - name: Install Unzip
+        run: |
+          choco install unzip -y --no-progress
+        shell: pwsh
+
       - name: Set Up Environment
         uses: ./.github/actions/setup
         with:
