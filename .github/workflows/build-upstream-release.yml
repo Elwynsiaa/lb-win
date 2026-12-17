@@ -1,0 +1,206 @@
+name: Build Upstream Alpha Tag (.exe)
+
+on:
+  schedule:
+    - cron: '0 */6 * * *' # Checks for new upstream releases every 6 hours
+  workflow_dispatch:
+    inputs:
+      target_tag:
+        description: 'Specific upstream tag to build (e.g. 2026.51.1). Leave blank to auto-detect latest.'
+        required: false
+        default: ''
+
+env:
+  LADYBIRD_SOURCE_DIR: ${{ github.workspace }}
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+  VCPKG_ROOT: ${{ github.workspace }}/Build/vcpkg-release
+  CCACHE_COMPILERCHECK: "%compiler% -v"
+  RUSTFLAGS: "-C target-cpu=x86-64-v3"
+
+jobs:
+  check-and-build:
+    name: Build Upstream Release
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Check for New Upstream Release
+        id: check_release
+        run: |
+          $manualTag = "${{ github.event.inputs.target_tag }}".Trim()
+          
+          if ($manualTag -ne "") {
+              Write-Host "Manual build requested for tag: $manualTag"
+              $tagToBuild = $manualTag
+              $releaseName = "Ladybird $manualTag (Alpha) - Windows"
+          } else {
+              Write-Host "Checking latest release from LadybirdBrowser/ladybird..."
+              $upstream = Invoke-RestMethod -Uri "https://api.github.com/repos/LadybirdBrowser/ladybird/releases/latest"
+              $tagToBuild = $upstream.tag_name
+              $releaseName = "Ladybird $($upstream.name) - Windows"
+
+              # Check if we already built this tag in lb-win
+              $existing = try { 
+                  Invoke-RestMethod -Uri "https://api.github.com/repos/Elwynsiaa/lb-win/releases/tags/$tagToBuild" 
+              } catch { 
+                  $null 
+              }
+
+              if ($existing) {
+                  Write-Host "Release for $tagToBuild already exists in lb-win. Nothing to do!"
+                  echo "SHOULD_BUILD=false" >> $env:GITHUB_ENV
+                  exit 0
+              }
+          }
+
+          Write-Host "Proceeding with build for tag: $tagToBuild"
+          echo "SHOULD_BUILD=true" >> $env:GITHUB_ENV
+          echo "BUILD_TAG=$tagToBuild" >> $env:GITHUB_ENV
+          echo "RELEASE_NAME=$releaseName" >> $env:GITHUB_ENV
+
+      - name: Checkout Specific Upstream Tag
+        if: env.SHOULD_BUILD == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: 'LadybirdBrowser/ladybird'
+          ref: ${{ env.BUILD_TAG }}
+
+      - name: Install Unzip Utility
+        if: env.SHOULD_BUILD == 'true'
+        run: |
+          choco install unzip -y --no-progress
+
+      - name: Install Latest LLVM 23 from GitHub
+        if: env.SHOULD_BUILD == 'true'
+        run: |
+          Write-Host "Downloading LLVM 23 installer..."
+          $url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.6/LLVM-23.1.6-win64.msi"
+          Invoke-WebRequest -Uri $url -OutFile "llvm_installer.msi"
+          Start-Process -FilePath ".\llvm_installer.msi" -ArgumentList "/quiet" -Wait
+          echo "C:\Program Files\LLVM\bin" >> $env:GITHUB_PATH
+
+      - name: Set Up Environment
+        if: env.SHOULD_BUILD == 'true'
+        uses: ./.github/actions/setup
+        with:
+          os: 'Windows'
+          arch: 'x86_64'
+          toolchain: 'ClangCL'
+
+      - name: Restore Caches
+        if: env.SHOULD_BUILD == 'true'
+        uses: ./.github/actions/cache-restore
+        id: 'cache-restore'
+        with:
+          os: 'Windows'
+          arch: 'x86_64'
+          toolchain: 'ClangCL'
+          cache_key_extra: 'Windows_CI'
+          ccache_path: ${{ env.CCACHE_DIR }}
+          sccache_path: ${{ github.workspace }}/.sccache
+          vcpkg_cache_path: ${{ github.workspace }}/Build/caches/vcpkg-binary-cache
+
+      - name: Patch Unused Variable Warnings & Force Portable CPU
+        if: env.SHOULD_BUILD == 'true'
+        run: |
+          $file1 = "Libraries/LibWebView/CrashReport.cpp"
+          if (Test-Path $file1) {
+              (Get-Content $file1) -replace 'static DisableSandbox s_disable_sandbox', '[[maybe_unused]] static DisableSandbox s_disable_sandbox' | Set-Content $file1
+          }
+          $file2 = "Services/Compositor/FontSkia.cpp"
+          if (Test-Path $file2) {
+              (Get-Content $file2) -replace 'static bool s_use_test_font_rendering', '[[maybe_unused]] static bool s_use_test_font_rendering' | Set-Content $file2
+          }
+          Get-ChildItem -Path "Meta/CMake" -Recurse -Filter "*.cmake" | ForEach-Object {
+              (Get-Content $_.FullName) -replace '-march=native', '-march=x86-64-v3' | Set-Content $_.FullName
+          }
+
+      - name: Configure CMake
+        if: env.SHOULD_BUILD == 'true'
+        working-directory: ${{ github.workspace }}
+        run: |
+          cmake --preset Release -B Build `
+            -DENABLE_CI_BASELINE_CPU=ON `
+            -DCMAKE_C_FLAGS="-march=x86-64-v3" `
+            -DCMAKE_CXX_FLAGS="-march=x86-64-v3" `
+            -DENABLE_TESTS=OFF `
+            -DBUILD_TESTING=OFF `
+            -DENABLE_LAGOM_TESTS=OFF
+
+      - name: Build
+        if: env.SHOULD_BUILD == 'true'
+        working-directory: ${{ github.workspace }}
+        run: |
+          cmake --build Build
+          cmake --install Build --strip --prefix ${{ github.workspace }}/Install
+
+      - name: Bundle DLLs
+        if: env.SHOULD_BUILD == 'true'
+        run: |
+          $installDir = "${{ github.workspace }}/Install"
+          $binDir = "$installDir/bin"
+          $buildDir = "${{ github.workspace }}/Build"
+
+          if (!(Test-Path $binDir)) { New-Item -ItemType Directory -Path $binDir }
+
+          Copy-Item "$buildDir/vcpkg_installed/x64-windows/bin/*.dll" -Destination $binDir -Force -ErrorAction SilentlyContinue
+
+          $qwindowsFile = Get-ChildItem -Path "$buildDir/vcpkg_installed" -Recurse -Filter "qwindows.dll" | Select-Object -First 1
+          if ($qwindowsFile) {
+             $destPlatforms = "$binDir/platforms"
+             New-Item -ItemType Directory -Force -Path $destPlatforms
+             Copy-Item $qwindowsFile.FullName -Destination $destPlatforms -Force
+          }
+
+          $qjpegFile = Get-ChildItem -Path "$buildDir/vcpkg_installed" -Recurse -Filter "qjpeg.dll" | Select-Object -First 1
+          if ($qjpegFile) {
+             $destImgFormats = "$binDir/imageformats"
+             New-Item -ItemType Directory -Force -Path $destImgFormats
+             Copy-Item "$($qjpegFile.DirectoryName)/*.dll" -Destination $destImgFormats -Force
+          }
+
+          if (Test-Path "$installDir/libexec") {
+              Copy-Item "$installDir/libexec/*.exe" -Destination $binDir -Force
+              Remove-Item "$installDir/libexec" -Recurse -Force
+          }
+          
+          Remove-Item -Path "$installDir/include" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -Path "$installDir/lib" -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Zip Release Artifacts
+        if: env.SHOULD_BUILD == 'true'
+        run: |
+          Compress-Archive -Path ${{ github.workspace }}/Install/* -DestinationPath Ladybird-Windows-Alpha.zip -Force
+
+      # Publishes as a full, non-prerelease "Latest" release!
+      - name: Create Official Alpha Release
+        if: env.SHOULD_BUILD == 'true'
+        uses: softprops/action-gh-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: ${{ env.BUILD_TAG }}
+          name: ${{ env.RELEASE_NAME }}
+          body: |
+            Unofficial native Windows (`x86_64`) package for the official [Ladybird ${{ env.BUILD_TAG }} Alpha](https://github.com/LadybirdBrowser/ladybird/releases/tag/${{ env.BUILD_TAG }}) release.
+          draft: false
+          prerelease: false
+          make_latest: true
+          files: |
+            Ladybird-Windows-Alpha.zip
+
+      - name: Save Caches
+        if: env.SHOULD_BUILD == 'true'
+        uses: ./.github/actions/cache-save
+        with:
+          arch: 'x86_64'
+          ccache_path: ${{ env.CCACHE_DIR }}
+          ccache_primary_key: ${{ steps.cache-restore.outputs.ccache_primary_key }}
+          sccache_path: ${{ github.workspace }}/.sccache
+          sccache_primary_key: ${{ steps.cache-restore.outputs.sccache_primary_key }}
+          vcpkg_cache_path: ${{ github.workspace }}/Build/caches/vcpkg-binary-cache
+          vcpkg_cache_primary_key: ${{ steps.cache-restore.outputs.vcpkg_cache_primary_key }}
