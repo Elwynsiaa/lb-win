@@ -186,7 +186,7 @@ jobs:
           body: |
             Automated daily release built directly from upstream commit LadybirdBrowser/ladybird@${{ env.UPSTREAM_SHA }}.
           draft: false
-          prerelease: false
+          prerelease: true
           files: |
             Ladybird-Windows-Release.zip
 
