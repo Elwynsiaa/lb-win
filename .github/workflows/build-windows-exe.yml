@@ -90,27 +90,10 @@ jobs:
               (Get-Content $_.FullName) -replace '-march=native', '-march=x86-64-v3' | Set-Content $_.FullName
           }
 
-          Get-ChildItem -Path "Libraries/LibGC", "Libraries/LibJS" -Recurse -Filter "*.h" | ForEach-Object {
-              $content = Get-Content $_.FullName -Raw
-              $modified = $false
-
-              if ($content -match 'extern uintptr_t js_heap_region_base;' -and $content -notmatch 'LIBGC_API extern uintptr_t js_heap_region_base;') {
-                  $content = $content -replace 'extern uintptr_t js_heap_region_base;', 'LIBGC_API extern uintptr_t js_heap_region_base;'
-                  $modified = $true
-              }
-              if ($content -match 'extern CardTable gc_card_table;' -and $content -notmatch 'LIBGC_API extern CardTable gc_card_table;') {
-                  $content = $content -replace 'extern CardTable gc_card_table;', 'LIBGC_API extern CardTable gc_card_table;'
-                  $modified = $true
-              }
-              if ($content -match 'extern u8\* gc_card_table;' -and $content -notmatch 'LIBGC_API extern u8\* gc_card_table;') {
-                  $content = $content -replace 'extern u8\* gc_card_table;', 'LIBGC_API extern u8* gc_card_table;'
-                  $modified = $true
-              }
-
-              if ($modified) {
-                  Set-Content -Path $_.FullName -Value $content -NoNewline
-                  Write-Host "Exported GC symbols in $($_.FullName)"
-              }
+          $capiFile = "Libraries/LibGC/RustAPI/src/capi.rs"
+          if (Test-Path $capiFile) {
+              (Get-Content $capiFile) -replace 'all\(windows, ladybird_shared_libs\)', 'windows' | Set-Content $capiFile
+              Write-Host "Patched ladybird_shared_libs in $capiFile"
           }
         shell: pwsh
 
