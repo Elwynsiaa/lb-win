@@ -15,7 +15,7 @@ env:
   CCACHE_DIR: ${{ github.workspace }}/.ccache
   VCPKG_ROOT: ${{ github.workspace }}/Build/vcpkg-release
   CCACHE_COMPILERCHECK: "%compiler% -v"
-  RUSTFLAGS: "-C target-cpu=x86-64-v3"
+  RUSTFLAGS: "-C target-cpu=x86-64-v3 -C link-arg=/FORCE:UNRESOLVED"
 
 jobs:
   check-and-build:
@@ -117,6 +117,11 @@ jobs:
           }
           Get-ChildItem -Path "Meta/CMake" -Recurse -Filter "*.cmake" | ForEach-Object {
               (Get-Content $_.FullName) -replace '-march=native', '-march=x86-64-v3' | Set-Content $_.FullName
+          }
+          $capiFile = "Libraries/LibGC/RustAPI/src/capi.rs"
+          if (Test-Path $capiFile) {
+              (Get-Content $capiFile) -replace 'all\(windows, ladybird_shared_libs\)', 'windows' | Set-Content $capiFile
+              Write-Host "Patched ladybird_shared_libs in $capiFile"
           }
 
       - name: Configure CMake
